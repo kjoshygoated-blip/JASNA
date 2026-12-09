@@ -1,0 +1,84 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Jason Engine</title>
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
+<script>
+window.APPDIR = __dirname;
+function fatal(m) {
+  let b = document.getElementById('fatal');
+  if (!b) { b = document.createElement('div'); b.id = 'fatal'; document.documentElement.appendChild(b); }
+  b.textContent = '⚠ ' + m + '  (press F12 for details)';
+}
+window.addEventListener('error', e => { if (!window.__ready) fatal(e.message || 'Script error'); });
+setTimeout(() => { if (!window.__ready) fatal('The editor did not start - a file failed to load (vendor/three missing?)'); }, 4000);
+</script>
+<style>
+:root{--bg:#14161a;--panel:#1c1f26;--panel2:#242830;--line:#2e333d;--text:#e6e8ec;--dim:#8b93a1;--acc:#4f8cff;--ok:#2fa05a;--warn:#d9772b;--pur:#7a4ec7}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{display:grid;grid-template-rows:50px 1fr 28px;background:var(--bg);color:var(--text);font:13px/1.4 "Segoe UI",system-ui,sans-serif;overflow:hidden}
+#fatal{position:fixed;left:0;right:0;top:0;z-index:999;background:#b3261e;color:#fff;padding:12px 16px;font:600 14px Segoe UI}
+header{display:flex;align-items:center;gap:8px;padding:0 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+.logo{font-weight:700;font-size:15px;margin-right:6px;letter-spacing:.3px}.logo span{color:var(--acc)}
+.btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;font:inherit;white-space:nowrap}
+.btn:hover{background:#2e333d}.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.warn{background:var(--warn);border-color:var(--warn);color:#fff}.btn.pur{background:var(--pur);border-color:var(--pur);color:#fff}.btn.block{width:100%}.btn.sm{padding:3px 8px}
+.sep{width:1px;height:26px;background:var(--line);margin:0 4px}.grow{flex:1}
+input,select,textarea{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:5px;padding:6px 8px;font:inherit;width:100%;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--acc)}
+input[type=checkbox]{width:auto}input[type=color]{padding:2px;height:30px}
+#main{display:grid;grid-template-columns:230px 1fr 340px;min-height:0}
+aside{background:var(--panel);overflow:auto;min-height:0}
+#left{border-right:1px solid var(--line)}#right{border-left:1px solid var(--line);display:flex;flex-direction:column}
+.ph{padding:10px 12px;font-weight:600;color:var(--dim);text-transform:uppercase;font-size:11px;letter-spacing:.8px;display:flex;align-items:center;justify-content:space-between}
+.item{display:flex;align-items:center;gap:8px;padding:7px 12px;cursor:pointer;border-left:3px solid transparent}
+.item:hover{background:var(--panel2)}.item.sel{background:#243553;border-left-color:var(--acc)}
+.item .x{margin-left:auto;opacity:0;color:var(--dim)}.item:hover .x{opacity:1}.item .x:hover{color:#ff6b6b}
+#vp{position:relative;min-width:0;overflow:hidden;background:#000}
+#vp.drag::after{content:"Drop FBX here";position:absolute;inset:10px;border:3px dashed var(--acc);border-radius:12px;background:#4f8cff22;display:grid;place-items:center;font-size:24px;font-weight:600;z-index:5}
+#gizmo{position:absolute;left:12px;top:12px;display:flex;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;z-index:4}
+#gizmo button{background:none;border:0;color:var(--text);padding:8px 12px;cursor:pointer;font:inherit}
+#gizmo button.on{background:var(--acc)}#gizmo button:hover:not(.on){background:var(--panel2)}
+#empty{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:3}
+#empty div{background:#1c1f26e6;border:1px solid var(--line);padding:26px 34px;border-radius:14px;text-align:center;pointer-events:auto;max-width:380px}
+#empty h2{margin:0 0 6px}#empty p{color:var(--dim);margin:0 0 14px}
+#tabs{display:flex;border-bottom:1px solid var(--line)}
+.tab{flex:1;background:none;border:0;border-bottom:2px solid transparent;color:var(--dim);padding:11px 0;cursor:pointer;font:inherit;font-weight:600}
+.tab.on{color:var(--text);border-bottom-color:var(--acc)}
+#insp{padding:12px;overflow:auto;flex:1}
+.f{margin-bottom:12px}.f>label,.lbl{display:block;color:var(--dim);margin-bottom:4px;font-size:12px}
+.v3{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.v3 div{position:relative}.v3 b{position:absolute;left:7px;top:6px;font-size:11px}.v3 input{padding-left:20px}
+.cb{display:flex;align-items:center;gap:8px;margin:8px 0;color:var(--text)}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+.card ol{margin:6px 0 10px;padding-left:18px;color:var(--dim)}.card ol b{color:var(--text)}
+h4{margin:16px 0 8px;font-size:13px}
+.row{display:flex;align-items:center;gap:6px;padding:6px 8px;background:var(--bg);border:1px solid var(--line);border-radius:6px;margin-bottom:5px}
+.row span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row button{background:none;border:0;color:var(--text);cursor:pointer;font-size:14px}
+.hint{color:var(--dim);font-size:12px}.hint code{background:var(--bg);padding:1px 4px;border-radius:3px;color:#9cd}
+textarea{height:300px;font:12px/1.5 Consolas,monospace;white-space:pre;tab-size:2;resize:vertical}
+#status{display:flex;align-items:center;padding:0 12px;background:var(--panel);border-top:1px solid var(--line);color:var(--dim)}
+#toast{position:fixed;left:50%;bottom:48px;transform:translate(-50%,20px);opacity:0;background:#2b303a;border:1px solid var(--line);padding:10px 18px;border-radius:8px;transition:.2s;pointer-events:none;z-index:50;max-width:70%}
+#toast.show{opacity:1;transform:translate(-50%,0)}#toast.err{background:#7a2420;border-color:#b3261e}#toast.ok{background:#1d5c37;border-color:var(--ok)}
+</style></head><body>
+<header>
+  <div class="logo">⚙ JASON<span>ENGINE</span></div>
+  <input id="gname" style="width:150px" title="Game name (becomes the .exe name)">
+  <button class="btn" id="new">New</button><button class="btn" id="open">Open</button><button class="btn" id="save">Save</button>
+  <div class="sep"></div>
+  <button class="btn primary" id="imp">⬆ Import 3D Model (.fbx)</button>
+  <button class="btn pur" id="mx2">🌐 Mixamo</button>
+  <div class="grow"></div>
+  <button class="btn ok" id="play">▶ Play</button>
+  <button class="btn warn" id="export">📦 Export .exe</button>
+</header>
+<div id="main">
+  <aside id="left"><div class="ph">Scene <button class="btn sm" id="dup">Duplicate</button></div><div id="list"></div></aside>
+  <div id="vp">
+    <div id="gizmo"><button id="gT" class="on">Move</button><button id="gR">Rotate</button><button id="gS">Scale</button><button id="gF">Focus</button></div>
+    <div id="empty"><div><h2>Your scene is empty</h2><p>Drag a .fbx file into this window, or import one. Add your map first, then your character.</p><button class="btn primary" id="imp2">⬆ Import 3D Model</button></div></div>
+  </div>
+  <aside id="right"><div id="tabs"></div><div id="insp"></div></aside>
+</div>
+<div id="status">Ready</div>
+<div id="toast"></div>
+<script type="module" src="editor.js" onerror="fatal('editor.js failed to load')"></script>
+</body></html>

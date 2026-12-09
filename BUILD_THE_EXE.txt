@@ -1,0 +1,16 @@
+GET JasonEngine.exe WITHOUT INSTALLING NODE (one time, ~5 minutes)
+==================================================================
+GitHub builds the program for you on their computers (free).
+
+1. Make a free account at github.com and click  New repository  (name: JasonEngine, Public or Private).
+2. Click "uploading an existing file". Open this unzipped folder and drag EVERYTHING in it (the "scripts" and "runtime" folders too)
+   (including the hidden-looking ".github" folder) into the browser. Click "Commit changes".
+   - If ".github" did not upload: Add file > Create new file, type  .github/workflows/build.yml
+     as the name, and paste the contents of that file from this folder.
+3. Click the "Actions" tab. Wait for "Build Jason Engine" to turn green (~3-5 min).
+   (If it did not start: click it > "Run workflow".)
+4. Click the finished run > scroll to Artifacts > download "JasonEngine".
+5. Unzip it. Double-click  JasonEngine.exe.  Done - no Node, no installs.
+   (Windows SmartScreen may warn: More info > Run anyway.)
+
+Every game you Export from the engine is a normal folder with its own .exe.
